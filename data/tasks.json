@@ -1,0 +1,299 @@
+[
+  {
+    "id": 1,
+    "date": "2026-12-01",
+    "name": "The most unusual item",
+    "briefs": [
+      "Show off the most unusual item you can find in your home.",
+      "You may not buy anything specifically for this task.",
+      "The item that generates the most questions wins.",
+      "Send a photo or short video of your item to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 2,
+    "date": "2026-12-02",
+    "name": "The trick shot",
+    "briefs": [
+      "Throw a small household object into a container from the furthest possible distance.",
+      "You must film your successful attempt.",
+      "The furthest successful throw wins.",
+      "Send the short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 3,
+    "date": "2026-12-03",
+    "name": "The impossible portrait",
+    "briefs": [
+      "Create a self-portrait without using a pen, pencil, paintbrush or digital drawing tool.",
+      "You may use anything else.",
+      "The most creative resemblance wins.",
+      "Send a photo of your portrait to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 4,
+    "date": "2026-12-04",
+    "name": "The useless information champion",
+    "briefs": [
+      "Find the most interesting, bizarre or unnecessary fact you can.",
+      "You must present your fact in a video.",
+      "You cannot look up any information online.",
+      "The fact that is most likely to make your opponent(s) say \"Why on earth do you know that?\" wins.",
+      "Send the short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 5,
+    "date": "2026-12-05",
+    "name": "The Sinterklaas poem",
+    "briefs": [
+      "Write a Sinterklaas-style poem to your opponent(s).",
+      "You must then record yourself reading the poem aloud.",
+      "The poem that entertains your opponent(s) the most wins.",
+      "Send a short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 6,
+    "date": "2026-12-06",
+    "name": "Vegetable golf",
+    "briefs": [
+      "Play a round of golf using a vegetable (e.g., a potato) as your golf ball.",
+      "You may use any household object as your golf club.",
+      "The player who gets their vegetable into the target in the fewest strokes wins.",
+      "Send a short video of your attempt to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 7,
+    "date": "2026-12-07",
+    "name": "The irresistible advert",
+    "briefs": [
+      "Create an advert for a regular household item.",
+      "Your advert must make the object seem absolutely irresistible.",
+      "You must include a slogan and demonstrate the product's most impressive feature.",
+      "The most convincing advert wins.",
+      "Send a short video of your advert to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 8,
+    "date": "2026-12-08",
+    "name": "The human artwork",
+    "briefs": [
+      "Recreate a famous statue, painting or work of art using only your body and household objects.",
+      "Your opponent(s) must be able to identify the original artwork.",
+      "The closest and most convincing recreation wins.",
+      "Send a photo or short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 9,
+    "date": "2026-12-09",
+    "name": "> be me, writing a greentext",
+    "briefs": [
+      "> be me",
+      "> write a greentext about something that happened during my day",
+      "> keep the story entertaining",
+      "> greenest text wins",
+      "> send it to my opponent(s) by the end of the day",
+      "> my time starts now"
+    ]
+  },
+  {
+    "id": 10,
+    "date": "2026-12-10",
+    "name": "The spectacular entrance",
+    "briefs": [
+      "Film yourself making the most spectacular entrance into a room.",
+      "You may not use special effects or edit the footage.",
+      "The most spectacular entrance wins.",
+      "Send a short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 11,
+    "date": "2026-12-11",
+    "name": "The most beautiful item",
+    "briefs": [
+      "Find the most beautiful item in your home.",
+      "You may not buy anything specifically for this task.",
+      "The most beautiful item wins.",
+      "Send a photo to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 12,
+    "date": "2026-12-12",
+    "name": "The minute of stand-up",
+    "briefs": [
+      "Prepare a one-minute stand-up routine.",
+      "The funniest routine wins.",
+      "Perform your routine for your opponent(s) the next time you meet.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 13,
+    "date": "2026-12-13",
+    "name": "The tiny improvement",
+    "briefs": [
+      "Find one small, ordinary annoyance in your home.",
+      "Create a simple solution using things you already have.",
+      "Demonstrate your solution on video.",
+      "The simplest, most elegant solution wins.",
+      "Send your short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 14,
+    "date": "2026-12-14",
+    "name": "The Swedish person",
+    "briefs": [
+      "Take a photo of yourself looking as Swedish as possible.",
+      "You may use anything you have at home.",
+      "The most Swedish-looking photo wins.",
+      "Send your photo to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 15,
+    "date": "2026-12-15",
+    "name": "The ten-word story",
+    "briefs": [
+      "Write the most compelling story using exactly ten words.",
+      "You may use punctuation but no additional words.",
+      "You must record yourself reading the story aloud with appropriate dramatic delivery.",
+      "The most compelling story wins.",
+      "Send the recording to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 16,
+    "date": "2026-12-16",
+    "name": "The backwards challenge",
+    "briefs": [
+      "Do something that will look spectacular when the footage is played backwards.",
+      "You may perform any action you like, but you must film it normally and reverse the footage afterwards.",
+      "The most impressive backwards performance wins.",
+      "Send the short reversed video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 17,
+    "date": "2026-12-17",
+    "name": "The best noise",
+    "briefs": [
+      "Make the best noise possible.",
+      "You may use anything you find at home, including your own voice.",
+      "The most impressive noise wins.",
+      "Send an audio recording to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 18,
+    "date": "2026-12-18",
+    "name": "The best fake movie poster",
+    "briefs": [
+      "Create a movie poster for a film that does not exist.",
+      "Your poster must include a title, a tagline and yourself as the star.",
+      "The film must sound like something your opponent(s) would genuinely want to watch.",
+      "The best movie poster wins.",
+      "Send a photo of the poster to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 19,
+    "date": "2026-12-19",
+    "name": "The hidden talent",
+    "briefs": [
+      "Reveal a talent that your opponent(s) may not know you have.",
+      "You must demonstrate it on video.",
+      "The most surprising talent wins.",
+      "Send the short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 20,
+    "date": "2026-12-20",
+    "name": "The Christmas transformation",
+    "briefs": [
+      "Transform yourself into the most Christmassy character possible using only items you already own.",
+      "You must create a complete look and give your character a name.",
+      "The most Christmassy character wins.",
+      "Send a photo or short video of your character to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 21,
+    "date": "2026-12-21",
+    "name": "The perfect sandwich",
+    "briefs": [
+      "Make the most extraordinary sandwich possible.",
+      "You may use any ingredients you can find, but your sandwich must be edible and must be capable of being picked up.",
+      "Give your sandwich a name.",
+      "The most impressive sandwich wins.",
+      "Send a photo or short video of your sandwich to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 22,
+    "date": "2026-12-22",
+    "name": "The spinning object",
+    "briefs": [
+      "Make an object spin for as long as possible.",
+      "Your object cannot be a person.",
+      "You have one attempt at spinning.",
+      "The longest spin wins.",
+      "Send a short video of your attempt to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 23,
+    "date": "2026-12-23",
+    "name": "The famous scene recreation",
+    "briefs": [
+      "Recreate a famous scene from a movie, TV show or music video.",
+      "Use the existing audio and existing items you have at home.",
+      "The recreation does not need to be one take.",
+      "The most entertaining recreation wins.",
+      "Send the finished short video to your opponent(s) by the end of the day.",
+      "Your time starts now."
+    ]
+  },
+  {
+    "id": 24,
+    "date": "2026-12-24",
+    "name": "The Taskmaster finale",
+    "briefs": [
+      "Create a one-minute pitch proving that you deserve to be crowned the Taskmaster Advent Champion 2026.",
+      "You may use photos, videos, props, drawings, speeches or anything else you like.",
+      "You must explain why you are the superior contestant and present your strongest evidence from the previous 23 days.",
+      "The most convincing pitch wins.",
+      "Present your pitch to your opponent(s) the next time you meet.",
+      "Your time starts now."
+    ]
+  }
+]
