@@ -4,6 +4,8 @@ import {
   formatDebugDate,
   formatTaskDate,
   parseDebugDate,
+  parseQueryDate,
+  getEffectiveDate,
   validateTasks,
 } from "./advent.js";
 import { createLetterController } from "./letter.js";
@@ -16,7 +18,7 @@ const briefDay = document.querySelector("#brief-day");
 const briefCopy = document.querySelector("#brief-copy");
 const envelopeDay = document.querySelector("#envelope-day");
 const seal = document.querySelector("#seal");
-const closeLetter = document.querySelector("#close-letter");
+const shareTask = document.querySelector("#share-task");
 const previousDay = document.querySelector("#previous-day");
 const nextDay = document.querySelector("#next-day");
 const calendarToggle = document.querySelector("#calendar-toggle");
@@ -26,9 +28,8 @@ const calendarGrid = document.querySelector("#calendar-grid");
 const calendarHint = document.querySelector("#calendar-hint");
 const status = document.querySelector("#status");
 const waiting = document.querySelector("#waiting");
-const debugDateInput = document.querySelector("#debug-date");
-const debugReset = document.querySelector("#debug-reset");
-const debugSummary = document.querySelector("#debug-summary");
+const placeholder = document.querySelector("#placeholder");
+const placeholderMessage = document.querySelector("#placeholder-message");
 const paperSounds = createPaperSounds({
   opening: document.querySelector("#paper-sound"),
   closing: document.querySelector("#paper-close-sound"),
@@ -39,8 +40,9 @@ const letterController = createLetterController({
   letter,
   brief,
   seal,
-  closeButton: closeLetter,
+  closeButton: null,
   onToggle(open, animate) {
+    shareTask.disabled = !open;
     if (animate) paperSounds.play(open);
     else paperSounds.stop();
   },
@@ -49,15 +51,40 @@ const letterController = createLetterController({
 let tasks = [];
 let selectedIndex = null;
 let debugDate = null;
+let queryDate = null;
 let lastDate = "";
 let dateTimer = null;
 
 function getCurrentDate() {
-  return debugDate ? new Date(`${debugDate}T12:00:00`) : new Date();
+  return new Date();
+}
+
+function getDisplayDate() {
+  return getEffectiveDate(getCurrentDate(), debugDate, queryDate);
 }
 
 function isDayUnlocked(day) {
-  return day >= 1 && day <= availableDay(getCurrentDate());
+  return day >= 1 && day <= availableDay(getDisplayDate());
+}
+
+function isDateAvailable(date) {
+  const isDecember = date.getMonth() === 11 && date.getFullYear() === 2026;
+  const day = date.getDate();
+  return isDecember && day >= 1 && day <= 24;
+}
+
+function isDatePast(date) {
+  if (date.getFullYear() < 2026) return true;
+  if (date.getFullYear() === 2026 && date.getMonth() < 11) return true;
+  if (date.getFullYear() === 2026 && date.getMonth() === 11 && date.getDate() < 1) return true;
+  return false;
+}
+
+function isDateFuture(date) {
+  if (date.getFullYear() > 2026) return true;
+  if (date.getFullYear() === 2026 && date.getMonth() > 11) return true;
+  if (date.getFullYear() === 2026 && date.getMonth() === 11 && date.getDate() > 24) return true;
+  return false;
 }
 
 function selectTask(index) {
@@ -90,9 +117,10 @@ function selectTask(index) {
 }
 
 function updateCalendar() {
+  const displayDate = getDisplayDate();
   previousDay.disabled = selectedIndex === null || selectedIndex === 0;
   nextDay.disabled = selectedIndex === null || selectedIndex === tasks.length - 1 || !isDayUnlocked(selectedIndex + 2);
-  calendarHint.textContent = availableDay(getCurrentDate()) === 0
+  calendarHint.textContent = availableDay(displayDate) === 0
     ? `Your first letter arrives on ${formatTaskDate(1)}.`
     : "Open the latest letter or revisit a previous task.";
   Array.from(calendarGrid.children).forEach((button, index) => {
@@ -108,15 +136,20 @@ function updateCalendar() {
 
 function refreshDate(force = false) {
   if (tasks.length === 0) return;
-  const now = getCurrentDate();
-  const key = dateKey(now);
+  const displayDate = getDisplayDate();
+  const key = dateKey(displayDate);
   if (!force && key === lastDate) return;
   lastDate = key;
   letterController.setOpen(false, false);
-  const day = availableDay(now);
-  waiting.hidden = day > 0;
-  letter.hidden = day === 0;
-  if (day > 0) {
+  
+  const day = availableDay(displayDate);
+  const isAvailable = isDateAvailable(displayDate);
+  
+  waiting.hidden = day > 0 || queryDate || debugDate;
+  letter.hidden = !isAvailable;
+  placeholder.hidden = isAvailable || day > 0;
+  
+  if (isAvailable) {
     selectTask(day - 1);
   } else {
     selectedIndex = null;
@@ -125,6 +158,14 @@ function refreshDate(force = false) {
     briefDay.textContent = "";
     briefCopy.replaceChildren();
     status.textContent = "";
+    
+    if (placeholder.hidden === false) {
+      if (isDatePast(displayDate)) {
+        placeholderMessage.textContent = "That letter has already been sent.";
+      } else if (isDateFuture(displayDate)) {
+        placeholderMessage.textContent = `Your next letter arrives on ${formatTaskDate(1)}.`;
+      }
+    }
     updateCalendar();
   }
 }
@@ -164,7 +205,7 @@ async function initialise() {
       });
       calendarGrid.append(button);
     });
-    setupDebugDate();
+    setupUrlParameters();
     refreshDate(true);
     scheduleDateRefresh();
     calendarToggle.disabled = false;
@@ -184,9 +225,32 @@ seal.addEventListener("click", () => {
   brief.focus({ preventScroll: true });
 });
 
-closeLetter.addEventListener("click", () => {
-  letterController.setOpen(false);
-  seal.focus({ preventScroll: true });
+shareTask.addEventListener("click", async () => {
+  refreshDate();
+  if (shareTask.disabled || selectedIndex === null) return;
+
+  const day = selectedIndex + 1;
+  const date = formatTaskDate(day);
+  const name = tasks[selectedIndex].name;
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  const dateParam = `${String(day).padStart(2, "0")}-12-2026`;
+  const link = `${baseUrl}?date=${dateParam}`;
+  const text = `I completed the Taskmas task for ${date}: ${name}\n\nHereby my contribution:`;
+  status.textContent = "";
+
+  try {
+    if (typeof navigator.share === "function") {
+      await navigator.share({ title: `Taskmas Day ${day}`, text, url: link });
+    } else {
+      const popup = window.open(`https://wa.me/?text=${encodeURIComponent(text + "\n\n" + link)}`, "_blank");
+      if (!popup) throw new Error("The WhatsApp sharing window was blocked.");
+      popup.opener = null;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    console.error("Unable to share the task:", error);
+    status.textContent = "The task could not be shared. Please try again and allow pop-ups for WhatsApp.";
+  }
 });
 
 previousDay.addEventListener("click", () => moveDay(-1));
@@ -203,33 +267,24 @@ calendarToggle.addEventListener("click", () => {
   }
 });
 
-function setupDebugDate() {
-  if (new URLSearchParams(window.location.search).get("debug") !== "1") return;
-
-  document.querySelector("#debug-panel").hidden = false;
-  debugDateInput.value = formatDebugDate(new Date());
-
-  debugDateInput.addEventListener("change", () => {
-    const value = debugDateInput.value.trim();
-    const date = parseDebugDate(value);
-    debugDateInput.setCustomValidity(value && !date
-      ? "Enter a valid date in DD/MM/YYYY format, for example 12/12/2026."
-      : "");
-    if (!debugDateInput.reportValidity()) return;
-    debugDate = date ? dateKey(date) : null;
-    debugSummary.textContent = debugDate ? "Debug date (active)" : "Debug date";
-    refreshDate(true);
-  });
-
-  debugDateInput.addEventListener("input", () => debugDateInput.setCustomValidity(""));
-
-  debugReset.addEventListener("click", () => {
-    debugDate = null;
-    debugDateInput.value = formatDebugDate(new Date());
-    debugDateInput.setCustomValidity("");
-    debugSummary.textContent = "Debug date";
-    refreshDate(true);
-  });
+function setupUrlParameters() {
+  const params = new URLSearchParams(window.location.search);
+  
+  const dateParam = params.get("date");
+  if (dateParam) {
+    queryDate = parseQueryDate(dateParam);
+    if (!queryDate) {
+      console.warn("Invalid date parameter format. Use DD-MM-YYYY, e.g., ?date=12-12-2026");
+    }
+  }
+  
+  const debugParam = params.get("debug");
+  if (debugParam) {
+    const parsedDebug = parseQueryDate(debugParam);
+    if (parsedDebug) {
+      debugDate = parsedDebug;
+    }
+  }
 }
 
 document.addEventListener("visibilitychange", () => {

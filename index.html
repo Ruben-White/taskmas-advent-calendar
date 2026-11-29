@@ -14,7 +14,11 @@
   <main>
     <section class="waiting" id="waiting" aria-labelledby="waiting-heading" hidden>
       <h1 id="waiting-heading">Merry Taskmas!</h1>
-      <p>Your first letter arrives on December 1, 2026.</p>
+      <p id="waiting-message">Your first letter arrives on December 1, 2026.</p>
+    </section>
+    <section class="placeholder" id="placeholder" aria-labelledby="placeholder-heading" hidden>
+      <h1 id="placeholder-heading">Merry Taskmas!</h1>
+      <p id="placeholder-message"></p>
     </section>
     <section class="letter" id="letter" aria-label="Taskmaster letter" aria-busy="true" hidden>
       <article class="brief" id="brief" aria-hidden="true" inert tabindex="-1" aria-labelledby="task-heading">
@@ -36,7 +40,7 @@
     <nav class="letter-controls" aria-label="Letter controls">
       <button id="previous-day" class="day-navigation" type="button" aria-label="Previous day" title="Previous day" disabled>&larr;</button>
       <button id="calendar-toggle" type="button" aria-haspopup="dialog" disabled>Calendar</button>
-      <button id="close-letter" type="button" disabled>Close letter</button>
+      <button id="share-task" type="button" disabled>Share</button>
       <button id="next-day" class="day-navigation" type="button" aria-label="Next day" title="Next day" disabled>&rarr;</button>
     </nav>
   </main>
@@ -54,13 +58,6 @@
       <span>Paper sounds</span>
     </label>
     <p class="sound-status" id="sound-status" role="status"></p>
-    <details class="debug-date" id="debug-panel" hidden>
-      <summary id="debug-summary">Debug date</summary>
-      <label for="debug-date">Override the current date (DD/MM/YYYY)</label>
-      <input id="debug-date" type="text" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="debug-hint">
-      <button id="debug-reset" type="button">Use real date</button>
-      <p id="debug-hint">Testing only. This override lasts until you refresh the page.</p>
-    </details>
   </dialog>
   <audio id="paper-sound" src="assets/audio/open-letter.ogg" preload="auto"></audio>
   <audio id="paper-close-sound" src="assets/audio/close-letter.ogg" preload="auto"></audio>
