@@ -23,24 +23,6 @@ export function formatTaskDate(day) {
   return formatDate(new Date(ADVENT_YEAR, 11, day));
 }
 
-export function formatDebugDate(date) {
-  return dateKey(date).split("-").reverse().join("/");
-}
-
-export function parseDebugDate(value) {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-  if (!match) return null;
-
-  const [, day, month, year] = match;
-  const date = new Date(`${year}-${month}-${day}T12:00:00`);
-  return Number(year) > 0 &&
-    date.getFullYear() === Number(year) &&
-    date.getMonth() + 1 === Number(month) &&
-    date.getDate() === Number(day)
-    ? date
-    : null;
-}
-
 export function parseQueryDate(value) {
   const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
   if (!match) return null;
@@ -53,12 +35,6 @@ export function parseQueryDate(value) {
     date.getDate() === Number(day)
     ? date
     : null;
-}
-
-export function getEffectiveDate(currentDate, debugDate, queryDate) {
-  if (debugDate) return debugDate;
-  if (queryDate) return queryDate;
-  return currentDate;
 }
 
 export function availableDay(date) {

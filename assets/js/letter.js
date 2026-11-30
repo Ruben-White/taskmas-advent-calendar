@@ -1,4 +1,4 @@
-export function createLetterController({ letter, brief, seal, closeButton, onToggle }) {
+export function createLetterController({ letter, brief, seal, onToggle }) {
   let paperAnimation = null;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -33,8 +33,6 @@ export function createLetterController({ letter, brief, seal, closeButton, onTog
     brief.setAttribute("aria-hidden", String(!open));
     seal.setAttribute("aria-expanded", String(open));
     seal.disabled = open;
-    closeButton.disabled = !open;
-
     if (changed) onToggle(open, animate);
     if (!changed || !animate || reducedMotion.matches) return;
 

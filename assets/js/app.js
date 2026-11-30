@@ -1,14 +1,13 @@
 import {
   availableDay,
+  ADVENT_DAYS,
+  ADVENT_YEAR,
   dateKey,
-  formatDebugDate,
   formatTaskDate,
-  parseDebugDate,
   parseQueryDate,
-  getEffectiveDate,
   validateTasks,
-} from "./advent.js";
-import { createLetterController } from "./letter.js";
+} from "./advent.js?v=20261129";
+import { createLetterController } from "./letter.js?v=20261129";
 import { createPaperSounds } from "./sound.js";
 
 const letter = document.querySelector("#letter");
@@ -19,6 +18,11 @@ const briefCopy = document.querySelector("#brief-copy");
 const envelopeDay = document.querySelector("#envelope-day");
 const seal = document.querySelector("#seal");
 const shareTask = document.querySelector("#share-task");
+const shareDialog = document.querySelector("#share-dialog");
+const shareMessage = document.querySelector("#share-message");
+const shareStatus = document.querySelector("#share-status");
+const shareNative = document.querySelector("#share-native");
+const shareCopy = document.querySelector("#share-copy");
 const previousDay = document.querySelector("#previous-day");
 const nextDay = document.querySelector("#next-day");
 const calendarToggle = document.querySelector("#calendar-toggle");
@@ -27,7 +31,6 @@ const calendarClose = document.querySelector("#calendar-close");
 const calendarGrid = document.querySelector("#calendar-grid");
 const calendarHint = document.querySelector("#calendar-hint");
 const status = document.querySelector("#status");
-const waiting = document.querySelector("#waiting");
 const placeholder = document.querySelector("#placeholder");
 const placeholderMessage = document.querySelector("#placeholder-message");
 const paperSounds = createPaperSounds({
@@ -40,9 +43,9 @@ const letterController = createLetterController({
   letter,
   brief,
   seal,
-  closeButton: null,
   onToggle(open, animate) {
     shareTask.disabled = !open;
+    if (!open && shareDialog.open) shareDialog.close();
     if (animate) paperSounds.play(open);
     else paperSounds.stop();
   },
@@ -50,60 +53,54 @@ const letterController = createLetterController({
 
 let tasks = [];
 let selectedIndex = null;
+let shareText = "";
 let debugDate = null;
-let queryDate = null;
+let hasSelectedDate = false;
 let lastDate = "";
 let dateTimer = null;
 
 function getCurrentDate() {
-  return new Date();
-}
-
-function getDisplayDate() {
-  return getEffectiveDate(getCurrentDate(), debugDate, queryDate);
+  return debugDate || new Date();
 }
 
 function isDayUnlocked(day) {
-  return day >= 1 && day <= availableDay(getDisplayDate());
+  return day >= 1 && day <= availableDay(getCurrentDate());
 }
 
-function isDateAvailable(date) {
-  const isDecember = date.getMonth() === 11 && date.getFullYear() === 2026;
-  const day = date.getDate();
-  return isDecember && day >= 1 && day <= 24;
+function defaultIndex() {
+  return Math.max(1, availableDay(getCurrentDate())) - 1;
 }
 
-function isDatePast(date) {
-  if (date.getFullYear() < 2026) return true;
-  if (date.getFullYear() === 2026 && date.getMonth() < 11) return true;
-  if (date.getFullYear() === 2026 && date.getMonth() === 11 && date.getDate() < 1) return true;
-  return false;
+function taskDateParameter(day) {
+  return `${String(day).padStart(2, "0")}-12-${ADVENT_YEAR}`;
 }
 
-function isDateFuture(date) {
-  if (date.getFullYear() > 2026) return true;
-  if (date.getFullYear() === 2026 && date.getMonth() > 11) return true;
-  if (date.getFullYear() === 2026 && date.getMonth() === 11 && date.getDate() > 24) return true;
-  return false;
-}
-
-function selectTask(index) {
+function selectTask(index, force = false) {
   if (!Number.isInteger(index) || index < 0 || index >= tasks.length) {
     console.error("Invalid task index:", index);
     status.textContent = "That letter could not be selected. Please try another day.";
     return;
   }
-  if (!isDayUnlocked(index + 1)) {
-    status.textContent = `That letter opens on ${formatTaskDate(index + 1)}.`;
-    return;
-  }
-  status.textContent = "";
+  if (index === selectedIndex && !force) return;
   if (index !== selectedIndex) letter.classList.add("is-changing-day");
   selectedIndex = index;
-  letterController.setOpen(false);
-  const task = tasks[index];
+  letterController.setOpen(false, false);
   const day = index + 1;
   const date = formatTaskDate(day);
+  const unlocked = isDayUnlocked(day);
+  letter.hidden = !unlocked;
+  placeholder.hidden = unlocked;
+  shareTask.disabled = true;
+  if (!unlocked) {
+    seal.disabled = true;
+    taskHeading.textContent = "";
+    briefDay.textContent = "";
+    briefCopy.replaceChildren();
+    placeholderMessage.textContent = `This letter arrives on ${date}.`;
+    updateCalendar();
+    return;
+  }
+  const task = tasks[index];
   envelopeDay.textContent = date;
   briefDay.textContent = date;
   taskHeading.textContent = task.name;
@@ -117,15 +114,12 @@ function selectTask(index) {
 }
 
 function updateCalendar() {
-  const displayDate = getDisplayDate();
   previousDay.disabled = selectedIndex === null || selectedIndex === 0;
-  nextDay.disabled = selectedIndex === null || selectedIndex === tasks.length - 1 || !isDayUnlocked(selectedIndex + 2);
-  calendarHint.textContent = availableDay(displayDate) === 0
-    ? `Your first letter arrives on ${formatTaskDate(1)}.`
-    : "Open the latest letter or revisit a previous task.";
+  nextDay.disabled = selectedIndex === null || selectedIndex === tasks.length - 1;
+  calendarHint.textContent = "Choose any day. Future letters arrive on their date.";
   Array.from(calendarGrid.children).forEach((button, index) => {
     const unlocked = isDayUnlocked(index + 1);
-    button.disabled = !unlocked;
+    button.classList.toggle("is-future", !unlocked);
     button.setAttribute("aria-pressed", String(index === selectedIndex));
     const date = formatTaskDate(index + 1);
     button.setAttribute("aria-label", unlocked
@@ -136,36 +130,13 @@ function updateCalendar() {
 
 function refreshDate(force = false) {
   if (tasks.length === 0) return;
-  const displayDate = getDisplayDate();
-  const key = dateKey(displayDate);
+  const key = dateKey(getCurrentDate());
   if (!force && key === lastDate) return;
   lastDate = key;
-  letterController.setOpen(false, false);
-  
-  const day = availableDay(displayDate);
-  const isAvailable = isDateAvailable(displayDate);
-  
-  waiting.hidden = day > 0 || queryDate || debugDate;
-  letter.hidden = !isAvailable;
-  placeholder.hidden = isAvailable || day > 0;
-  
-  if (isAvailable) {
-    selectTask(day - 1);
+  const index = hasSelectedDate && selectedIndex !== null ? selectedIndex : defaultIndex();
+  if (index !== selectedIndex || force || letter.hidden === isDayUnlocked(index + 1)) {
+    selectTask(index, true);
   } else {
-    selectedIndex = null;
-    seal.disabled = true;
-    taskHeading.textContent = "";
-    briefDay.textContent = "";
-    briefCopy.replaceChildren();
-    status.textContent = "";
-    
-    if (placeholder.hidden === false) {
-      if (isDatePast(displayDate)) {
-        placeholderMessage.textContent = "That letter has already been sent.";
-      } else if (isDateFuture(displayDate)) {
-        placeholderMessage.textContent = `Your next letter arrives on ${formatTaskDate(1)}.`;
-      }
-    }
     updateCalendar();
   }
 }
@@ -184,7 +155,17 @@ function moveDay(direction) {
   refreshDate();
   if (selectedIndex === null) return;
   const index = selectedIndex + direction;
-  if (index < 0 || index >= tasks.length || !isDayUnlocked(index + 1)) return;
+  if (index < 0 || index >= tasks.length) return;
+  navigateToTask(index);
+}
+
+function navigateToTask(index) {
+  if (index === selectedIndex) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("date", taskDateParameter(index + 1));
+  window.history.pushState(null, "", url);
+  hasSelectedDate = true;
+  status.textContent = "";
   selectTask(index);
 }
 
@@ -199,17 +180,20 @@ async function initialise() {
       button.type = "button";
       button.textContent = String(index + 1);
       button.addEventListener("click", () => {
-        selectTask(index);
+        refreshDate();
+        navigateToTask(index);
         calendar.close();
-        seal.focus();
+        if (letter.hidden) placeholder.focus({ preventScroll: true });
+        else if (letter.classList.contains("is-open")) brief.focus({ preventScroll: true });
+        else seal.focus({ preventScroll: true });
       });
       calendarGrid.append(button);
     });
-    setupUrlParameters();
+    const warning = setupUrlParameters();
     refreshDate(true);
     scheduleDateRefresh();
     calendarToggle.disabled = false;
-    status.textContent = "";
+    status.textContent = warning;
   } catch (error) {
     console.error("Unable to initialise the advent calendar:", error);
     status.textContent = "The letters could not be loaded. Please refresh to try again.";
@@ -225,7 +209,7 @@ seal.addEventListener("click", () => {
   brief.focus({ preventScroll: true });
 });
 
-shareTask.addEventListener("click", async () => {
+shareTask.addEventListener("click", () => {
   refreshDate();
   if (shareTask.disabled || selectedIndex === null) return;
 
@@ -233,23 +217,76 @@ shareTask.addEventListener("click", async () => {
   const date = formatTaskDate(day);
   const name = tasks[selectedIndex].name;
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
-  const dateParam = `${String(day).padStart(2, "0")}-12-2026`;
+  const dateParam = taskDateParameter(day);
   const link = `${baseUrl}?date=${dateParam}`;
-  const text = `I completed the Taskmas task for ${date}: ${name}\n\nHereby my contribution:`;
+  shareMessage.replaceChildren(
+    document.createTextNode(`I completed the Taskmas task for ${date}: "`),
+    Object.assign(document.createElement("strong"), { textContent: name }),
+    document.createTextNode(`".\n\nSee the full task description at: ${link}\n\nHere is my contribution:`),
+  );
+  shareText = shareMessage.textContent;
   status.textContent = "";
+  shareStatus.textContent = "";
+  shareDialog.showModal();
+  shareNative.focus({ preventScroll: true });
+});
 
+document.querySelector("#share-close").addEventListener("click", () => shareDialog.close());
+
+async function copyShareMessage() {
+  let clipboardError;
   try {
-    if (typeof navigator.share === "function") {
-      await navigator.share({ title: `Taskmas Day ${day}`, text, url: link });
-    } else {
-      const popup = window.open(`https://wa.me/?text=${encodeURIComponent(text + "\n\n" + link)}`, "_blank");
-      if (!popup) throw new Error("The WhatsApp sharing window was blocked.");
-      popup.opener = null;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(shareText);
+      return true;
     }
   } catch (error) {
+    clipboardError = error;
+  }
+
+  let fallback;
+  try {
+    fallback = document.createElement("textarea");
+    fallback.value = shareText;
+    fallback.setAttribute("readonly", "");
+    fallback.style.position = "fixed";
+    fallback.style.opacity = "0";
+    shareDialog.append(fallback);
+    fallback.select();
+    if (document.execCommand("copy")) return true;
+    throw new Error("The browser could not copy the message.");
+  } catch (fallbackError) {
+    console.error("Unable to copy the share message:", clipboardError, fallbackError);
+    shareStatus.textContent = "Could not copy automatically. Please select and copy the message above.";
+    shareMessage.focus();
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(shareMessage);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return false;
+  } finally {
+    if (fallback) fallback.remove();
+  }
+}
+
+shareCopy.addEventListener("click", async () => {
+  shareStatus.textContent = "";
+  if (await copyShareMessage()) shareStatus.textContent = "Message copied.";
+});
+
+shareNative.addEventListener("click", async () => {
+  shareStatus.textContent = "";
+  if (typeof navigator.share !== "function") {
+    shareStatus.textContent = "System sharing is unavailable in this browser. Use HTTPS or localhost in a supported browser, or choose Copy message.";
+    return;
+  }
+  try {
+    await navigator.share({ text: shareText });
+  } catch (error) {
     if (error.name === "AbortError") return;
-    console.error("Unable to share the task:", error);
-    status.textContent = "The task could not be shared. Please try again and allow pop-ups for WhatsApp.";
+    console.error("Unable to share the task message:", error);
+    shareStatus.textContent = "Could not open system sharing. Please try again or choose Copy message.";
   }
 });
 
@@ -269,23 +306,31 @@ calendarToggle.addEventListener("click", () => {
 
 function setupUrlParameters() {
   const params = new URLSearchParams(window.location.search);
-  
-  const dateParam = params.get("date");
-  if (dateParam) {
-    queryDate = parseQueryDate(dateParam);
-    if (!queryDate) {
-      console.warn("Invalid date parameter format. Use DD-MM-YYYY, e.g., ?date=12-12-2026");
-    }
-  }
-  
+  const warnings = [];
   const debugParam = params.get("debug");
-  if (debugParam) {
-    const parsedDebug = parseQueryDate(debugParam);
-    if (parsedDebug) {
-      debugDate = parsedDebug;
-    }
+  debugDate = debugParam === null ? null : parseQueryDate(debugParam);
+  if (debugParam !== null && !debugDate) {
+    warnings.push("Invalid debug date. Use DD-MM-YYYY.");
   }
+
+  const dateParam = params.get("date");
+  const date = dateParam === null ? null : parseQueryDate(dateParam);
+  hasSelectedDate = Boolean(date && date.getFullYear() === ADVENT_YEAR &&
+    date.getMonth() === 11 && date.getDate() <= ADVENT_DAYS);
+  if (dateParam !== null && !hasSelectedDate) {
+    warnings.push("Invalid task date. Choose a date from December 1 to 24, 2026.");
+  }
+  selectedIndex = hasSelectedDate ? date.getDate() - 1 : null;
+  if (warnings.length) console.warn(warnings.join(" "));
+  return warnings.join(" ");
 }
+
+window.addEventListener("popstate", () => {
+  if (tasks.length === 0) return;
+  const warning = setupUrlParameters();
+  refreshDate(true);
+  status.textContent = warning;
+});
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
